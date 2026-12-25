@@ -1,0 +1,384 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#fff, #0f1117);
+  --text: light-dark(#14171f, #e9ebf1);
+  --muted: light-dark(#596070, #a0a7b7);
+  --ink: light-dark(#2a43c9, #96a8ff);
+  --paper: light-dark(#f2f4f9, #171a23);
+  --pale: light-dark(#d6dcea, #2a3040);
+}
+
+/* A choice made with the toggle (theme.ts) goes before the system's. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--page);
+  color: var(--text);
+  font: 500 1.0625rem/1.55 "Zen Kaku Gothic New", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 3rem 2rem;
+  align-content: center;
+  max-width: 56rem;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: 3rem clamp(1.25rem, 5vw, 3rem);
+}
+
+header {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem 2rem;
+}
+
+h1 {
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+header p,
+nav {
+  grid-column: 1 / -1;
+}
+
+nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+/* With enough room, the links go beside the intro. */
+@media (min-width: 44rem) {
+  header p,
+  nav {
+    grid-column: auto;
+  }
+}
+
+h2 {
+  font-size: inherit;
+}
+
+p {
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+article {
+  position: relative;
+}
+
+/* The whole project is one link, with any other links on top of it. */
+h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+article > a {
+  position: relative;
+}
+
+/* ---- light and dark ---- */
+
+/* The icon stands on the edge of the page, and the button reaches past it for fingers. */
+.theme {
+  justify-self: end;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.75rem;
+  padding: 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Not after a tap, where it would stay. */
+@media (hover: hover) {
+  .theme:hover {
+    color: var(--ink);
+  }
+}
+
+.theme:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -6px;
+}
+
+.theme svg {
+  display: block;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.moon {
+  stroke: light-dark(currentColor, transparent);
+}
+
+.sun {
+  stroke: light-dark(transparent, currentColor);
+}
+
+/* The new theme opens over the old one, as a circle around the button. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: reveal 0.4s ease-in-out both;
+}
+
+@keyframes reveal {
+  from {
+    clip-path: circle(0% at var(--reveal-at));
+  }
+  to {
+    clip-path: circle(var(--reveal-far) at var(--reveal-at));
+  }
+}
+
+.sheet {
+  position: relative;
+  margin-bottom: 1.25rem;
+  background: var(--paper);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sheet > svg {
+  display: block;
+  width: 100%;
+}
+
+.guide {
+  stroke: var(--pale);
+  stroke-dasharray: 3 3;
+}
+
+.pale {
+  stroke: var(--pale);
+}
+
+.ink {
+  stroke: var(--ink);
+}
+
+/* ---- how a home is made (src/home) ---- */
+
+.making {
+  aspect-ratio: 1;
+  overflow: hidden;
+  --floor: light-dark(#fff, #20253480);
+}
+
+.making > svg,
+.making > canvas,
+.making > .still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Fades out above the words, for when the picture comes close. */
+.making > svg,
+.making > canvas {
+  mask-image: linear-gradient(#000 calc(100% - 3.5rem), transparent calc(100% - 2.1rem));
+}
+
+.making > canvas {
+  opacity: 0;
+}
+
+.making > .still {
+  display: none;
+}
+
+.making[data-still] > .still {
+  display: block;
+  animation: appear 0.4s both;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+.making > svg {
+  stroke: var(--ink);
+  stroke-width: 0.05px;
+}
+
+.making .pale {
+  stroke-width: 0.05px;
+}
+
+.making [data-tiles] rect {
+  stroke-dasharray: 1 1.2;
+}
+
+.making .dry {
+  fill: var(--floor);
+}
+
+.making .wet {
+  fill: color-mix(in srgb, var(--ink) 9%, var(--floor));
+}
+
+.making .size {
+  stroke-dasharray: 0.16 0.14;
+  stroke-width: 0.045px;
+}
+
+.making .wall {
+  stroke-linecap: square;
+}
+
+.making .hole {
+  stroke: light-dark(#fff, #1c212e);
+  stroke-linecap: butt;
+}
+
+.making .thin,
+.making .deck {
+  stroke-width: 0.035px;
+}
+
+.making .leaf {
+  stroke-width: 0.065px;
+}
+
+.making [data-things] {
+  stroke-width: 0.035px;
+}
+
+.making [data-things] * {
+  fill: light-dark(#fff, #1c212e);
+}
+
+.making .zone {
+  fill: color-mix(in srgb, var(--ink) 22%, transparent);
+  stroke-width: 0.03px;
+  stroke-dasharray: 0.09 0.08;
+}
+
+.making .ghost {
+  stroke-width: 0.03px;
+  stroke-dasharray: 0.07 0.06;
+}
+
+.words {
+  position: absolute;
+  inset: auto 1rem 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+/* Above the link that covers the whole project. */
+.again {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.8rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.again svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.again:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .again {
+    display: none;
+  }
+
+  .making > svg {
+    display: none;
+  }
+
+  .making > .still {
+    display: block;
+  }
+}
+
+/* ---- the pen ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Every inked stroke has a length of 1. Starting a little before 0 hides the pen's round tip. */
+  .ink > * {
+    stroke-dasharray: 1 1.2;
+    animation: draw cubic-bezier(0.45, 0, 0.3, 1) both;
+  }
+
+  /* Once the drawing is done. */
+  .strokes > .again {
+    animation: appear 0.3s both;
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1.1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}

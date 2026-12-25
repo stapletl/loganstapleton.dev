@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.cloudflare/
+.output/
+.tanstack/
+.wrangler/
+.dev.vars*
+.env*
+.DS_Store
+.claude/settings.local.json
