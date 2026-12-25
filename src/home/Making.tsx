@@ -4,7 +4,7 @@ import { markup, viewBox } from "./flat.ts";
 import { play } from "./play.ts";
 import still from "./still.webp";
 
-/** How a home in the rental search demo is made, from rectangles to a furnished model that turns. */
+/** How the rental search demo finds a home, and how that home is made: from a request in plain words to a furnished model that turns. */
 export function Making() {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => (box.current ? play(box.current) : undefined), []);
@@ -16,8 +16,11 @@ export function Making() {
       <noscript>
         <style>{".making svg { display: none } .making .still { display: block }"}</style>
       </noscript>
+      <small className="credit" aria-hidden="true">
+        Map: GSI Japan, MLIT, station_database
+      </small>
       <p className="words" aria-hidden="true" />
-      <Again aria-label="Replay how the home is made" hidden />
+      <Again aria-label="Replay how a home is found and made" hidden />
     </div>
   );
 }

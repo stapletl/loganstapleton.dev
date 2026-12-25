@@ -205,12 +205,17 @@ article > a {
   stroke: var(--ink);
 }
 
-/* ---- how a home is made (src/home) ---- */
+/* ---- how a home is found and made (src/home) ---- */
 
 .making {
   aspect-ratio: 1;
   overflow: hidden;
   --floor: light-dark(#fff, #20253480);
+  /* For the search and its map, which pen.ts looks up. */
+  --field: light-dark(#fff, #1c212e);
+  --water: light-dark(#dde4f5, #0f1220);
+  --rail: light-dark(#bcc7ea, #3a4472);
+  --street: light-dark(#d3dbf0, #2b3350);
 }
 
 .making > svg,
@@ -229,6 +234,21 @@ article > a {
 }
 
 .making > canvas {
+  opacity: 0;
+}
+
+/* It fades out above the credit by itself (map.ts). */
+.making > .seek {
+  mask-image: none;
+  animation: appear 0.4s both;
+}
+
+.credit {
+  position: absolute;
+  inset: auto 1rem 2.15rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  line-height: 1.4;
   opacity: 0;
 }
 
@@ -350,7 +370,9 @@ article > a {
     display: none;
   }
 
-  .making > svg {
+  .making > svg,
+  .making > .seek,
+  .credit {
     display: none;
   }
 

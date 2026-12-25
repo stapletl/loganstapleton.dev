@@ -1,10 +1,10 @@
-// The first half of the story, as a drawing: rectangles, walls and doors, furniture, and the check that moves the washing machine.
+// The middle of the story, as a drawing: rectangles, walls and doors, furniture, and the check that moves the washing machine.
 // Units are metres. `markup` is the drawing before it starts, and `drawFlat` puts it at any moment of the story.
 import { drawFacing, drawPiece, n2 } from "./plan/fixtures.ts";
 import { DIRECTION, lengthOf, parsePieces, scaleRect } from "./plan/geometry.ts";
 import { plan } from "./plan/home.ts";
 import type { Opening, Piece, Rect, Vector } from "./plan/types.ts";
-import { AT, clamp, easeInOut, easeOut, mix, part, settle, VIEW } from "./story.ts";
+import { AT, camera, clamp, easeInOut, easeOut, mix, part, settle, VIEW } from "./story.ts";
 
 const { template, scale, rooms, walls, openings, pieces, balcony, box } = plan;
 const [kx, ky] = scale;
@@ -24,6 +24,9 @@ const tiles = template.rooms.flatMap(([kind, ...rects], i) =>
     return { kind, from, to: rooms[i][n + 1] as Rect };
   }),
 );
+
+/** What the home covers before it is stretched, for the map that comes down to it. */
+export const footprint = tiles.map(({ from }) => from);
 
 // ---- walls and openings ----
 const lines = walls.map((w) => {
@@ -119,9 +122,9 @@ const rect = ([x, y, w, h]: Rect, gap: number) => `x="${n2(x + gap)}" y="${n2(y 
 const many = (n: number, one: (i: number) => string) => Array.from({ length: n }, (_, i) => one(i)).join("");
 
 export const viewBox = [VIEW.x - VIEW.span / 2, VIEW.y - VIEW.span / 2, VIEW.span, VIEW.span].map(n2).join(" ");
-/** The rectangles as pale lines, waiting to be inked. */
+/** Nothing can be seen of it until the map is down at the home. Then the rectangles are pale lines, waiting to be inked. */
 export const markup = `<g data-all>
-<g class="pale">${tiles.map(({ from }) => `<rect ${rect(from, GAP)}/>`).join("")}</g>
+<g class="pale">${tiles.map(({ from }) => `<rect ${rect(from, GAP)} opacity="0"/>`).join("")}</g>
 <path data-deck class="deck" d=""/>
 <g data-tiles>${tiles.map(({ kind, from }) => `<rect ${rect(from, GAP)} class="${WET.includes(kind) ? "wet" : "dry"}" pathLength="1" opacity="0"/>`).join("")}</g>
 <path data-size class="size" d="${outline}" opacity="0"/>
@@ -165,7 +168,7 @@ export function flat(svg: SVGSVGElement): (t: number) => void {
       const at = { x: x + gap, y: y + gap, width: w - 2 * gap, height: h - 2 * gap };
       const inked = easeInOut(part(t, AT.rooms + i * 0.12, 0.8));
       set(tile[i], { ...at, opacity: inked > 0 ? 1 : 0, "stroke-dashoffset": 1.02 * (1 - inked), "fill-opacity": easeOut(part(t, AT.rooms + 0.5 + i * 0.12, 0.7)), "stroke-opacity": 1 - part(t, AT.walls + 0.9, 0.7) });
-      set(pale[i], { opacity: 1 - part(t, AT.stretch - 0.4, 0.4) });
+      set(pale[i], { opacity: part(t, AT.rooms - 0.6, 0.3) - part(t, AT.stretch - 0.4, 0.4) });
     });
     set(size, { opacity: easeOut(part(t, AT.stretch - 0.9, 0.5)) * (1 - part(t, AT.stretch + 1, 0.35)) });
 
@@ -213,6 +216,14 @@ export function flat(svg: SVGSVGElement): (t: number) => void {
       set(zone[i], { opacity: shown });
     });
     set(ghost, { opacity: (washer > 0 ? 1 : 0) * (1 - part(t, AT.fix + 1.45, 0.35)) });
+
+    // ---- the last of the way down from the map ----
+    if (t < AT.rooms) {
+      const { span, x, y } = camera(t);
+      const zoom = VIEW.span / span;
+      set(all, { transform: `translate(${(VIEW.x * (1 - zoom) + x * VIEW.span).toFixed(3)} ${(VIEW.y * (1 - zoom) + y * VIEW.span).toFixed(3)}) scale(${zoom.toFixed(4)})` });
+      return;
+    }
 
     // ---- closer, and back ----
     const near = easeInOut(part(t, AT.audit + 1.5, 1.2)) * (1 - easeInOut(part(t, AT.fix + 1.6, 1.2)));

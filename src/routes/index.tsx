@@ -37,7 +37,7 @@ function Home() {
           <a href="https://www.linkedin.com/in/stapletonlogan/">LinkedIn</a>
         </nav>
       </header>
-      <Project title="Tokyo rental search" href="https://tokyo-rental-search.loganstapleton.workers.dev/" drawing={<Making />}>
+      <Project title="Tokyo Rental Search" href="https://tokyo-rental-search.loganstapleton.workers.dev/" drawing={<Making />}>
         <p>Describe the home you want, and AI turns your words into filters. A prototype with 1,500 made-up homes, each with a floor plan and a 3D view.</p>
       </Project>
       <Project title="Nihongo Cards" href="https://nihongo-cards.com/" drawing={<Kana />}>
