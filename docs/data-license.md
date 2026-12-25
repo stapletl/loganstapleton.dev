@@ -6,7 +6,7 @@ The [MIT License](../LICENSE) covers the code. It does not cover the map in [`sr
 | --- | --- | --- |
 | Rail lines and Ikebukuro Station: [station_database](https://github.com/Seo-4d696b75/station_database) by Seo-4d696b75 | `rail`, `near.rail`, `station` | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), see below |
 | Roads and rivers: [road](https://github.com/gsi-cyberjapan/experimental_rdcl) and [river](https://github.com/gsi-cyberjapan/experimental_rvrcl) vector tiles by the Geospatial Information Authority of Japan (国土地理院), by way of [hfu/rdcl-vt](https://github.com/hfu/rdcl-vt) and [hfu/rvrcl-vt](https://github.com/hfu/rvrcl-vt) | `rivers`, `near.roads`, `near.rivers`, `near.streets` | [GSI's terms of use](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html): name the source, and say that it was processed |
-| The sea: from the demo's map files, which don't name a source for it | `sea` | Not covered by the MIT License either |
+| The sea: drawn from the city and ward boundaries in [National Land Numerical Information, administrative areas](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v2_4.html) by the Ministry of Land, Infrastructure, Transport and Tourism (国土交通省), by way of [JapanCityGeoJson](https://github.com/niiyz/JapanCityGeoJson) | `sea` | [MLIT's terms of use](https://nlftp.mlit.go.jp/ksj/other/agreement_01.html): name the source, and say that it was processed. JapanCityGeoJson states no license of its own |
 
 The map on the page carries the same short credit as the demo's: GSI Japan, MLIT, station_database.
 

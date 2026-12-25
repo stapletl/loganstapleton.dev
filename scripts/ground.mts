@@ -129,7 +129,7 @@ const streets = [...files]
 const ground = {
   /** Goes wherever the file goes, as the licenses ask. */
   notice:
-    "Not under this project's MIT License. Rail lines and station: station_database by Seo-4d696b75, CC BY-SA 4.0, simplified. Roads and rivers: Geospatial Information Authority of Japan, processed. See docs/data-license.md.",
+    "Not under this project's MIT License. Rail lines and station: station_database by Seo-4d696b75, CC BY-SA 4.0, simplified. Roads and rivers: Geospatial Information Authority of Japan, processed. Sea: National Land Numerical Information (administrative areas), MLIT Japan, processed. See docs/data-license.md.",
   sea: layer(sea, 40, 60),
   rivers: wide,
   rail: layer(rail.filter(inside), 40, 70),

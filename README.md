@@ -53,8 +53,8 @@ git clone https://github.com/stapletl/tokyo-rental-search ../tokyo-rental-search
 node scripts/ground.mts ../tokyo-rental-search
 ```
 
-The homes on it are made up. The rail lines, roads and rivers are real, and simplified.
+The homes on it are made up. The rail lines, roads, rivers and sea are real, and simplified.
 
 ## License
 
-The code is under the [MIT License](LICENSE). The map data is not: rail lines, roads and rivers come from others and [keep their own terms](docs/data-license.md).
+The code is under the [MIT License](LICENSE). The map data is not: rail lines, roads, rivers and the sea come from others and [keep their own terms](docs/data-license.md).
