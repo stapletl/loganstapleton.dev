@@ -1,0 +1,8 @@
+<!-- The icon on a phone's home screen: public/favicon.svg in white on blue, saved as public/apple-touch-icon.png at 180 × 180. The phone rounds the corners. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <path fill="#2a43c9" d="M0 0h180v180H0z" />
+  <g transform="translate(34 34) scale(3.5)">
+    <path fill="#fff" d="M4.5 2h6A2.5 2.5 0 0 1 13 4.5V19h14.5a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1-2.5 2.5h-23A2.5 2.5 0 0 1 2 27.5v-23A2.5 2.5 0 0 1 4.5 2z" />
+    <rect x="16" y="2" width="14" height="14" rx="2.5" fill="#ffa04d" />
+  </g>
+</svg>

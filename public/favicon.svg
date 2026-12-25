@@ -1,10 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <style>
-    g { stroke: #2a43c9 }
-    @media (prefers-color-scheme: dark) { g { stroke: #96a8ff } }
+    path { fill: #2a43c9 }
+    @media (prefers-color-scheme: dark) { path { fill: #96a8ff } }
   </style>
-  <g>
-    <path d="M7 4v23h20" stroke-width="5" />
-    <path d="M7 8a19 19 0 0 1 19 19" stroke-width="2.5" />
-  </g>
+  <path d="M4.5 2h6A2.5 2.5 0 0 1 13 4.5V19h14.5a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1-2.5 2.5h-23A2.5 2.5 0 0 1 2 27.5v-23A2.5 2.5 0 0 1 4.5 2z" />
+  <rect x="16" y="2" width="14" height="14" rx="2.5" fill="#ffa04d" />
 </svg>

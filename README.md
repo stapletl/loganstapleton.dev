@@ -55,6 +55,14 @@ node scripts/ground.mts ../tokyo-rental-search
 
 The homes on it are made up. The rail lines, roads and rivers are real, and simplified.
 
+## The icon
+
+Two rooms, one L-shaped and one with the light on: a floor plan, and an L for Logan. If it changes, make all of these again:
+
+- `public/favicon.svg`: for browser tabs, in light and dark
+- `public/favicon.ico`: the same at 16, 32 and 48 pixels, for browsers that can't show an SVG there
+- `public/apple-touch-icon.png`: for home screens, `scripts/app-icon.svg` at 180 × 180
+
 ## License
 
 The code is under the [MIT License](LICENSE). The map data is not: rail lines, roads and rivers come from others and [keep their own terms](docs/data-license.md).
