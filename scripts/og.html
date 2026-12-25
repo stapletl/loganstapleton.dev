@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- The picture that chat apps show with a link to the site: a screenshot of this page at 1200 × 630, saved as public/og.png. -->
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Link preview</title>
+  <style>
+    @font-face {
+      font-family: "Zen Kaku Gothic New";
+      font-weight: 500;
+      src: url(../node_modules/@fontsource/zen-kaku-gothic-new/files/zen-kaku-gothic-new-latin-500-normal.woff2);
+    }
+    @font-face {
+      font-family: "Zen Kaku Gothic New";
+      font-weight: 700;
+      src: url(../node_modules/@fontsource/zen-kaku-gothic-new/files/zen-kaku-gothic-new-latin-700-normal.woff2);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+    body {
+      position: relative;
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background: #fff;
+      color: #14171f;
+      font: 500 32px/1.45 "Zen Kaku Gothic New", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      position: absolute;
+      inset: 0 auto 0 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 480px;
+    }
+    h1 {
+      font-size: 92px;
+      line-height: 1.04;
+      letter-spacing: -0.025em;
+    }
+    p {
+      margin: 28px 0 32px;
+      color: #596070;
+    }
+    b {
+      color: #2a43c9;
+    }
+    img,
+    svg {
+      position: absolute;
+      background: #f2f4f9;
+    }
+    img {
+      top: 0;
+      right: 0;
+      width: 630px;
+    }
+    svg {
+      left: 570px;
+      bottom: 0;
+      width: 160px;
+      border: solid #fff;
+      border-width: 10px 10px 0 0;
+      fill: none;
+      stroke: #2a43c9;
+      stroke-width: 11;
+      stroke-linecap: round;
+    }
+    .guide {
+      stroke: #d6dcea;
+      stroke-width: 2;
+      stroke-dasharray: 5 5;
+    }
+  </style>
+  <img src="../src/home/still.webp" alt="" />
+  <!-- あ, as in src/drawings.tsx -->
+  <svg viewBox="0 0 200 200">
+    <path class="guide" d="M100 0V200M0 100H200" />
+    <path d="M52 64C74 65 102 61 128 54M88 34C83 72 83 114 95 148M116 76C108 108 82 148 61 148C44 148 44 126 62 109C84 89 122 83 142 100C164 119 152 153 110 163" />
+  </svg>
+  <main>
+    <h1>Logan Stapleton</h1>
+    <p>Software engineer. I like to learn and build cool stuff.</p>
+    <b>loganstapleton.dev</b>
+  </main>
+</html>

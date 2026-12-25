@@ -1,6 +1,6 @@
 // Takes the map of the story (src/home/ground.json) out of the rental search demo: Tokyo, its homes with the filter that rules
 // each of them out, and the streets around the one that the story ends in. It uses the demo's own search engine.
-//   node scripts/ground.mts ../e-housing-example
+//   node scripts/ground.mts ../tokyo-rental-search
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -9,7 +9,7 @@ type Line = number[];
 type Place = { lat: number; lng: number };
 type Home = Place & { id: string };
 
-const demo = resolve(process.argv[2] ?? "../e-housing-example");
+const demo = resolve(process.argv[2] ?? "../tokyo-rental-search");
 const read = (file: string) => JSON.parse(readFileSync(`${demo}/${file}.json`, "utf8"));
 const load = (file: string) => import(pathToFileURL(`${demo}/src/${file}.ts`).href);
 const { createEngine } = await load("domain/engine/index");
@@ -127,6 +127,9 @@ const streets = [...files]
   .flatMap((q) => [..."dcbam"].flatMap((kind) => (typeof q[kind] === "string" ? (unpack(q[kind], q.x * STREET, q.y * STREET) as Line[]).map(metres) : [])));
 
 const ground = {
+  /** Goes wherever the file goes, as the licenses ask. */
+  notice:
+    "Not under this project's MIT License. Rail lines and station: station_database by Seo-4d696b75, CC BY-SA 4.0, simplified. Roads and rivers: Geospatial Information Authority of Japan, processed. See docs/data-license.md.",
   sea: layer(sea, 40, 60),
   rivers: wide,
   rail: layer(rail.filter(inside), 40, 70),

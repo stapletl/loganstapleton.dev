@@ -2,6 +2,16 @@
 
 My portfolio: one page, built with [TanStack Start](https://tanstack.com/start) and served by Cloudflare Workers.
 
+**[See it live](https://loganstapleton.dev)**
+
+[![Logan Stapleton, software engineer, beside a furnished 3D home and the hiragana あ](public/og.png)](https://loganstapleton.dev)
+
+It shows two projects of mine: [Tokyo Rental Search](https://github.com/stapletl/tokyo-rental-search) and [Nihongo Cards](https://github.com/stapletl/nihongo-cards).
+
+## Run it
+
+With Node 22.18 or later:
+
 ```
 npm install
 npm run dev
@@ -13,11 +23,13 @@ npm run dev
 - `src/theme.ts`: light and dark, and the circle that opens between them
 - `cloudflare.config.ts`: the Worker's name and domain
 
-`npm run deploy` builds the site and puts it on Cloudflare. It needs `npx cf auth login` once.
+## Deploy
+
+Cloudflare builds and deploys `main` whenever it changes, and makes a preview of every other branch. To deploy by hand, sign in once with `npx cf auth login`, then run `npm run deploy`.
 
 ## The home
 
-The animation plays the real steps of the [rental search demo](https://tokyo-rental-search.loganstapleton.workers.dev/about), with one home from it. The request, its filters and the number of homes that each one leaves are what the demo itself finds. `plan`, `model` and the surfaces in `shaders.ts` are copied from there.
+The animation plays the real steps of the [rental search demo](https://tokyo-rental-search.loganstapleton.dev/about), with one home from it. The request, its filters and the number of homes that each one leaves are what the demo itself finds. `plan`, `model` and the surfaces in `shaders.ts` are copied from there.
 
 - `story.ts`: when each step starts, and its caption
 - `search.ts`: the request, and the filters that the AI makes of it
@@ -30,10 +42,19 @@ Every frame depends only on the time. With `npm run dev`, `story(36)` in the bro
 
 `still.webp` is the scene at `story(45.3)`. It is for browsers without 3D and people who prefer less motion.
 
-`public/og.png`, the picture shown when the site is shared, is a screenshot of `still.webp` and the あ side by side. Retake both if the drawings change.
+`public/og.png`, the picture shown when the site is shared, is a screenshot of `scripts/og.html` at 1200 × 630. Take it again if `still.webp`, the あ or the words change.
 
 ### The map
 
-`node scripts/ground.mts ../e-housing-example` takes the map out of a copy of the demo and writes `src/home/ground.json`. Run it again if the demo's homes change, and set the numbers it prints in `FILTERS` in `story.ts`.
+`src/home/ground.json` is taken from the demo. Make it again if the demo's homes change, and put the numbers that the script prints in `FILTERS` in `story.ts`:
 
-The homes are made up. The rest is real, simplified, and credited as in the demo: roads and rivers from the [Geospatial Information Authority of Japan](https://github.com/gsi-cyberjapan/experimental_rdcl) by way of [hfu](https://github.com/hfu/rdcl-vt), boundaries from MLIT National Land Numerical Information, and stations and rail lines from [station_database](https://github.com/Seo-4d696b75/station_database) by Seo-4d696b75, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+```
+git clone https://github.com/stapletl/tokyo-rental-search ../tokyo-rental-search
+node scripts/ground.mts ../tokyo-rental-search
+```
+
+The homes on it are made up. The rail lines, roads and rivers are real, and simplified.
+
+## License
+
+The code is under the [MIT License](LICENSE). The map data is not: rail lines, roads and rivers come from others and [keep their own terms](docs/data-license.md).
