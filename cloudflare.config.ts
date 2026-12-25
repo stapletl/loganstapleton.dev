@@ -3,7 +3,8 @@ import * as entrypoint from "./src/server.ts" with { type: "cf-worker" };
 
 export default defineConfig({
   worker: {
-    name: "portfolio",
+    // As the Worker is called on Cloudflare, or a deploy from here would make a second one.
+    name: "loganstapleton-dev",
     compatibilityDate: "2026-12-25",
     compatibilityFlags: ["nodejs_compat"],
     entrypoint,
