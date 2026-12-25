@@ -6,27 +6,18 @@ import { plan } from "./plan/home.ts";
 import type { Opening, Piece, Rect, Vector } from "./plan/types.ts";
 import { AT, camera, clamp, easeInOut, easeOut, mix, part, settle, VIEW } from "./story.ts";
 
-const { template, scale, rooms, walls, openings, pieces, balcony, box } = plan;
+const { template, scale, rooms, walls, openings, pieces, balcony } = plan;
 const [kx, ky] = scale;
 /** From the front door outwards, 0 to 1: the order in which things appear. */
 const DOOR: Vector = [5.5, 0];
 const order = (x: number, y: number) => clamp(Math.hypot(x - DOOR[0], y - DOOR[1]) / 9.6);
 
-// ---- the template ----
-/** Space around each rectangle while they are still just rectangles. */
-const GAP = 0.06;
+// ---- the rooms ----
 const WET = "wbo";
-/** The template at its own size, in the middle of the home it becomes. */
-const inset: Vector = [(box[2] * (1 - 1 / kx)) / 2, (box[3] * (1 - 1 / ky)) / 2];
-const tiles = template.rooms.flatMap(([kind, ...rects], i) =>
-  rects.map((r, n) => {
-    const from: Rect = [r[0] + inset[0], r[1] + inset[1], r[2], r[3]];
-    return { kind, from, to: rooms[i][n + 1] as Rect };
-  }),
-);
+const tiles = rooms.flatMap(([kind, ...rects]) => rects.map((at) => ({ kind, at })));
 
-/** What the home covers before it is stretched, for the map that comes down to it. */
-export const footprint = tiles.map(({ from }) => from);
+/** What the home covers, for the map that comes down to it. */
+export const footprint = tiles.map(({ at }) => at);
 
 // ---- walls and openings ----
 const lines = walls.map((w) => {
@@ -114,23 +105,18 @@ const zones = gaps
 /** Where to look while the washing machine moves, and how close. */
 const CLOSE = { x: 6.95, y: 1.15, zoom: 3 };
 
-const outline = lines
-  .filter(({ wide }) => wide === 0.2)
-  .map(({ d }) => d)
-  .join("");
-const rect = ([x, y, w, h]: Rect, gap: number) => `x="${n2(x + gap)}" y="${n2(y + gap)}" width="${n2(w - 2 * gap)}" height="${n2(h - 2 * gap)}"`;
+const rect = ([x, y, w, h]: Rect) => `x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}"`;
 const many = (n: number, one: (i: number) => string) => Array.from({ length: n }, (_, i) => one(i)).join("");
 
 export const viewBox = [VIEW.x - VIEW.span / 2, VIEW.y - VIEW.span / 2, VIEW.span, VIEW.span].map(n2).join(" ");
 /** Nothing can be seen of it until the map is down at the home. Then the rectangles are pale lines, waiting to be inked. */
 export const markup = `<g data-all>
-<g class="pale">${tiles.map(({ from }) => `<rect ${rect(from, GAP)} opacity="0"/>`).join("")}</g>
+<g class="pale">${tiles.map(({ at }) => `<rect ${rect(at)} opacity="0"/>`).join("")}</g>
 <path data-deck class="deck" d=""/>
-<g data-tiles>${tiles.map(({ kind, from }) => `<rect ${rect(from, GAP)} class="${WET.includes(kind) ? "wet" : "dry"}" pathLength="1" opacity="0"/>`).join("")}</g>
-<path data-size class="size" d="${outline}" opacity="0"/>
+<g data-tiles>${tiles.map(({ kind, at }) => `<rect ${rect(at)} class="${WET.includes(kind) ? "wet" : "dry"}" pathLength="1" opacity="0"/>`).join("")}</g>
 <g data-zones>${zones.map(({ d }) => `<path class="zone" d="${d}" opacity="0"/>`).join("")}</g>
 <g data-things>${many(things.length, () => '<g opacity="0"></g>')}</g>
-<rect data-ghost class="ghost" ${rect(MOVED.wm, 0)} rx=".05" opacity="0"/>
+<rect data-ghost class="ghost" ${rect(MOVED.wm)} rx=".05" opacity="0"/>
 <g data-walls>${lines.map(({ d }) => `<path class="wall" d="${d}" opacity="0"/>`).join("")}</g>
 <g data-gaps>${many(gaps.length, () => "<g></g>")}</g>
 </g>`;
@@ -144,7 +130,7 @@ export function flat(svg: SVGSVGElement): (t: number) => void {
   const all = find<SVGGElement>("all");
   const [tile, wall, gapAt, thing, zone] = ["tiles", "walls", "gaps", "things", "zones"].map((name) => [...find(name).children] as SVGElement[]);
   const pale = [...(svg.querySelector(".pale") as Element).children] as SVGElement[];
-  const [size, ghost, deck] = [find("size"), find("ghost"), find("deck")];
+  const [ghost, deck] = [find("ghost"), find("deck")];
   const set = (el: Element, values: Record<string, number | string>) => {
     for (const name in values) {
       const value = typeof values[name] === "number" ? String(+values[name].toFixed(3)) : values[name];
@@ -161,16 +147,11 @@ export function flat(svg: SVGSVGElement): (t: number) => void {
 
   return (t) => {
     // ---- rooms ----
-    const stretch = easeInOut(part(t, AT.stretch, 1.1));
-    tiles.forEach(({ from, to }, i) => {
-      const [x, y, w, h] = from.map((v, n) => mix(v, to[n], stretch)) as Rect;
-      const gap = mix(GAP, 0, stretch);
-      const at = { x: x + gap, y: y + gap, width: w - 2 * gap, height: h - 2 * gap };
+    tiles.forEach((_, i) => {
       const inked = easeInOut(part(t, AT.rooms + i * 0.12, 0.8));
-      set(tile[i], { ...at, opacity: inked > 0 ? 1 : 0, "stroke-dashoffset": 1.02 * (1 - inked), "fill-opacity": easeOut(part(t, AT.rooms + 0.5 + i * 0.12, 0.7)), "stroke-opacity": 1 - part(t, AT.walls + 0.9, 0.7) });
-      set(pale[i], { opacity: part(t, AT.rooms - 0.6, 0.3) - part(t, AT.stretch - 0.4, 0.4) });
+      set(tile[i], { opacity: inked > 0 ? 1 : 0, "stroke-dashoffset": 1.02 * (1 - inked), "fill-opacity": easeOut(part(t, AT.rooms + 0.5 + i * 0.12, 0.7)), "stroke-opacity": 1 - part(t, AT.walls + 0.9, 0.7) });
+      set(pale[i], { opacity: part(t, AT.rooms - 0.6, 0.3) - part(t, AT.walls - 0.1, 0.4) });
     });
-    set(size, { opacity: easeOut(part(t, AT.stretch - 0.9, 0.5)) * (1 - part(t, AT.stretch + 1, 0.35)) });
 
     // ---- walls swell out of the lines between the rooms, and open up for doors and windows ----
     lines.forEach(({ wide, when }, i) => {

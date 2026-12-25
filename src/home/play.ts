@@ -78,7 +78,7 @@ export function play(box: HTMLElement): () => void {
     pen.clearRect(0, 0, seek.width, seek.height);
     pen.scale(seek.width / 1000, seek.width / 1000);
     if (typeof ground === "function") ground(pen, now);
-    if (now < AT.pick + 2) request(pen, now);
+    if (now < AT.rooms) request(pen, now);
   };
 
   // ---- the 3D scene ----
