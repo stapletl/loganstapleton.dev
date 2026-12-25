@@ -31,17 +31,16 @@ body {
 
 main {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: 3rem 2rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3rem;
   align-content: center;
-  max-width: 56rem;
+  max-width: 62rem;
   min-height: 100svh;
   margin-inline: auto;
   padding: 3rem clamp(1.25rem, 5vw, 3rem);
 }
 
 header {
-  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -101,18 +100,35 @@ a:focus-visible {
 }
 
 article {
+  display: grid;
+  gap: 1.25rem 2.5rem;
+}
+
+/* With enough room, the words go beside the drawing. It is as big as it can be with the header still above it. */
+@media (min-width: 44rem) {
+  article {
+    grid-template-columns: minmax(0, clamp(20rem, 100svh - 17rem, 36rem)) minmax(15rem, 1fr);
+    align-items: start;
+  }
+
+  /* The top of its letters is level with the top of the drawing. */
+  .about {
+    margin-top: -0.5rem;
+  }
+}
+
+/* The drawing leads to the project, just as the title does. */
+.drawing {
   position: relative;
 }
 
-/* The whole project is one link, with any other links on top of it. */
-h2 a::after {
-  content: "";
+.drawing > a {
   position: absolute;
   inset: 0;
 }
 
-article > a {
-  position: relative;
+.drawing:has(> a:hover) + .about h2 a {
+  text-decoration: underline;
 }
 
 /* ---- light and dark ---- */
@@ -180,7 +196,6 @@ article > a {
 
 .sheet {
   position: relative;
-  margin-bottom: 1.25rem;
   background: var(--paper);
   fill: none;
   stroke-linecap: round;
@@ -289,11 +304,6 @@ article > a {
   fill: color-mix(in srgb, var(--ink) 9%, var(--floor));
 }
 
-.making .size {
-  stroke-dasharray: 0.16 0.14;
-  stroke-width: 0.045px;
-}
-
 .making .wall {
   stroke-linecap: square;
 }
@@ -338,8 +348,8 @@ article > a {
   line-height: 1.4;
 }
 
-/* Above the link that covers the whole project. */
-.again {
+/* A button in the corner of a sheet, above the link that covers the drawing. */
+.corner {
   position: absolute;
   z-index: 1;
   right: 0;
@@ -353,20 +363,20 @@ article > a {
   cursor: pointer;
 }
 
-.again svg {
+.corner svg {
   display: block;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
 }
 
-.again:focus-visible {
+.corner:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: -4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .again {
+  .corner {
     display: none;
   }
 
@@ -390,9 +400,30 @@ article > a {
     animation: draw cubic-bezier(0.45, 0, 0.3, 1) both;
   }
 
-  /* Once the drawing is done. */
-  .strokes > .again {
+  .kana {
     animation: appear 0.3s both;
+  }
+
+  /* Only with scripts, which then put the next one in its place (drawings.tsx). */
+  [data-live] > svg > .kana {
+    animation:
+      appear 0.3s both,
+      leave 0.35s var(--done) forwards;
+  }
+
+  .strokes[data-paused] .ink > * {
+    animation-play-state: paused;
+  }
+
+  /* The pale lines still appear, so that the paper is not empty while it waits. */
+  .strokes[data-paused] > svg > .kana {
+    animation-play-state: running, paused;
+  }
+
+  @keyframes leave {
+    to {
+      opacity: 0;
+    }
   }
 
   @keyframes draw {

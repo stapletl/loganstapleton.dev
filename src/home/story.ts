@@ -1,65 +1,65 @@
 // When everything in the story happens, in seconds. The flat drawing (flat.ts) and the 3D scene (scene.ts) both follow it: each
 // frame is worked out from the time alone, so the story can start over, wait, or be looked at in any place.
 
-// Each step has about 4 seconds: what moves takes up to 3 of them, and then there is time to look.
+// Up to the walls, a step has about 3 seconds. From the furniture on it has 4, of which what moves takes up to 3, so there is time to look.
 
 /** When the search is over and the plan begins. */
-const PLAN = 17;
+const PLAN = 11.6;
 
 export const AT = {
   /** A request is typed, and pressed. */
   search: 0.2,
-  /** The AI makes filters of it. */
-  ask: 4.2,
+  /** Its words become filters. */
+  ask: 3.2,
   /** The filters take homes off the map. */
-  map: 8.4,
+  map: 5.6,
   /** One is chosen, and the map comes down to it. */
-  pick: 13,
-  dive: 14.2,
-  /** Rectangles of the template, then the stretch to the size of the home. */
+  pick: 8.6,
+  dive: 9.25,
   rooms: PLAN,
-  stretch: PLAN + 2.5,
-  walls: PLAN + 4.1,
-  openings: PLAN + 5.7,
-  furniture: PLAN + 8.2,
+  walls: PLAN + 3,
+  openings: PLAN + 4.1,
+  furniture: PLAN + 6,
   /** Every door is checked, and one is blocked. */
-  audit: PLAN + 10.1,
-  fix: PLAN + 13.1,
+  audit: PLAN + 7.9,
+  fix: PLAN + 10.9,
   /** From here on in 3D. */
-  solid: PLAN + 16.2,
-  fill: PLAN + 20.2,
-  light: PLAN + 24.2,
-  done: PLAN + 28.2,
+  solid: PLAN + 14,
+  fill: PLAN + 18,
+  light: PLAN + 22,
+  done: PLAN + 26,
 } as const;
 
 /** How many homes there are, and how many each filter leaves: when it starts to, and the number. They are the demo's own (see scripts/ground.mts). */
 const ALL = 1500;
 export const FILTERS = [
-  { label: "40 min to Ikebukuro", at: AT.map + 1.25, left: 680 },
-  { label: "Up to ¥200,000", at: AT.map + 1.8, left: 617 },
-  { label: "Cat allowed", at: AT.map + 2.35, left: 107 },
-  { label: "3 bedrooms or more", at: AT.map + 2.9, left: 6 },
+  { label: "40 min to Ikebukuro", at: AT.map + 0.7, left: 680 },
+  { label: "Up to ¥200,000", at: AT.map + 1.15, left: 617 },
+  { label: "Cat allowed", at: AT.map + 1.6, left: 107 },
+  { label: "3 bedrooms or more", at: AT.map + 2.05, left: 6 },
 ] as const;
 
 function homes(t: number): string {
+  const all = `Narrow down ${ALL.toLocaleString("en-US")} homes`;
+  if (t < FILTERS[0].at) return all;
   let left = ALL;
   for (const filter of FILTERS) left = Math.round(mix(left, filter.left, easeOut(part(t, filter.at, 0.5))));
-  return `${left.toLocaleString("en-US")} ${t < FILTERS[0].at ? "example homes" : "homes match"}`;
+  return `${all} to ${left.toLocaleString("en-US")}`;
 }
 
-/** What each step says. How the home is made is in the words of the demo's own About page. */
+/** What each step says. */
 export const STEPS: { from: number; words: string | ((t: number) => string) }[] = [
   { from: AT.search, words: "Say what you want in your own words" },
   { from: AT.ask, words: "AI turns it into filters" },
   { from: AT.map, words: homes },
-  { from: AT.pick, words: "Pick one, and see how it was made" },
-  { from: AT.rooms, words: "A template, stretched to 83\u00a0m²" },
-  { from: AT.walls, words: "Walls stand where rooms meet" },
-  { from: AT.furniture, words: "Furniture, then a door check" },
-  { from: AT.fix - 0.9, words: "The washer blocked one, so it moved" },
-  { from: AT.solid, words: "The same plan, 2.4\u00a0m high" },
-  { from: AT.fill, words: "178,000 triangles, all from code" },
-  { from: AT.light, words: "Then light, shade and wood grain" },
+  { from: AT.pick, words: "Pick an example home" },
+  { from: AT.rooms, words: "This is how each example is created" },
+  { from: AT.walls, words: "Add walls, doors, and windows" },
+  { from: AT.furniture, words: "Arrange the furniture, check the doors" },
+  { from: AT.fix - 0.9, words: "Move the washer out of the way" },
+  { from: AT.solid, words: "Raise it into 3D" },
+  { from: AT.fill, words: "Furnish every room" },
+  { from: AT.light, words: "Add light, shade, and wood grain" },
 ];
 
 /** What the picture shows of the plan: its middle, and how many metres fit across it. The camera starts out seeing exactly the same. */
@@ -82,9 +82,9 @@ const CLOSER = { x: 8500, y: 4200, span: 41000 };
 
 /** What the map shows at any moment: how many metres fit across it, and where the home is, from the middle and in shares of the picture. It ends just as VIEW is. */
 export function camera(t: number) {
-  const push = easeInOut(part(t, AT.map + 1.1, 3));
+  const push = easeInOut(part(t, AT.map + 0.6, 2.4));
   const dive = easeGently(part(t, AT.dive, AT.rooms - 0.1 - AT.dive));
   const near = mix(TOKYO.span, CLOSER.span, push);
-  const aside = (1 - easeInOut(part(t, AT.dive, 1.5))) / -near;
+  const aside = (1 - easeInOut(part(t, AT.dive, 1.25))) / -near;
   return { span: near * (VIEW.span / CLOSER.span) ** dive, x: mix(TOKYO.x, CLOSER.x, push) * aside, y: mix(TOKYO.y, CLOSER.y, push) * aside };
 }

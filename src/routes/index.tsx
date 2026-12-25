@@ -58,11 +58,17 @@ function Home() {
 function Project({ title, href, drawing, children }: { title: string; href: string; drawing: ReactNode; children: ReactNode }) {
   return (
     <article>
-      {drawing}
-      <h2>
-        <a href={href}>{title}</a>
-      </h2>
-      {children}
+      <div className="drawing">
+        {drawing}
+        {/* The title is the same link, so keyboards and screen readers only need that one. */}
+        <a href={href} tabIndex={-1} aria-hidden="true" />
+      </div>
+      <div className="about">
+        <h2>
+          <a href={href}>{title}</a>
+        </h2>
+        {children}
+      </div>
     </article>
   );
 }

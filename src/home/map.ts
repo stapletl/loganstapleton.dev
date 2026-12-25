@@ -81,7 +81,7 @@ export function map(ground: Ground, footprint: Rect[]) {
     const view = camera(t);
     const scale = 1000 / view.span;
     const [homeX, homeY] = [500 + view.x * 1000, 500 + view.y * 1000];
-    const shown = easeOut(part(t, AT.map + 0.15, 0.7));
+    const shown = easeOut(part(t, AT.map, 0.6));
 
     // ---- the ground ----
     const stroke = (path: Path2D, style: string, metres: number, least: number) => {
@@ -122,13 +122,13 @@ export function map(ground: Ground, footprint: Rect[]) {
     };
 
     // ---- the homes ----
-    const chosen = part(t, AT.pick + 0.7, 0.3);
+    const chosen = part(t, AT.pick - 0.2, 0.25);
     const away = 1 - part(t, AT.dive, 0.35);
     let size = SIZES[0];
     FILTERS.forEach(({ at }, i) => {
       size = mix(size, SIZES[i + 1], easeInOut(part(t, at, 0.6)));
     });
-    const appear = (dot: Dot) => settle(part(t, AT.map + 0.2 + dot.far * 0.7, 0.35)) * (t > AT.map + 0.2 + dot.far * 0.7 ? 1 : 0);
+    const appear = (dot: Dot) => settle(part(t, AT.map + 0.05 + dot.far * 0.45, 0.3)) * (t > AT.map + 0.05 + dot.far * 0.45 ? 1 : 0);
     const put = (dots: Dot[], more: number, radius: (dot: Dot) => number) => {
       pen.beginPath();
       for (const dot of dots) {
@@ -169,7 +169,7 @@ export function map(ground: Ground, footprint: Rect[]) {
       });
       clear();
       // ---- the station ----
-      const named = easeOut(part(t, AT.map + 0.7, 0.4)) * away;
+      const named = easeOut(part(t, AT.map + 0.4, 0.4)) * away;
       faded(pen, named, () => {
         const [x, y] = [homeX + stationX * scale, homeY + stationY * scale];
         pen.beginPath();
@@ -205,38 +205,21 @@ export function map(ground: Ground, footprint: Rect[]) {
       pen.fill();
     });
 
-    // ---- a hand that picks it ----
-    const press = part(t, AT.dive - 0.3, 0.45);
+    // ---- it is picked, and keeps its name for a part of the way down ----
+    const press = part(t, AT.pick - 0.05, 0.6);
     if (press > 0 && press < 1)
       faded(pen, 1 - press, () => {
         pen.beginPath();
-        disc(pen, homeX, homeY, 16 + 60 * easeOut(press));
+        disc(pen, homeX, homeY, 16 + 80 * easeOut(press));
         pen.strokeStyle = colour.ink;
-        pen.lineWidth = 4;
+        pen.lineWidth = 5;
         pen.stroke();
       });
-    faded(pen, easeOut(chosen) * away, () => {
+    faded(pen, easeOut(chosen) * (1 - part(t, AT.dive + 0.9, 0.3)), () => {
       font(pen, 36, 700);
       pen.textAlign = "center";
       pen.fillStyle = colour.ink;
       label(pen, "Half Moon Heights", homeX, homeY - 36);
-    });
-    const come = easeInOut(part(t, AT.pick, 0.85));
-    faded(pen, Math.min(1, come * 5) * away, () => {
-      pen.save();
-      pen.translate(mix(900, homeX + 3, come), mix(800, homeY + 3, come));
-      const push = 1 - 0.16 * Math.sin(Math.PI * part(t, AT.dive - 0.4, 0.3));
-      pen.scale(push, push);
-      pen.beginPath();
-      for (const [x, y] of [[0, 0], [0, 47], [11, 37], [19, 55], [28, 51], [20, 33], [35, 33]]) pen.lineTo(x, y);
-      pen.closePath();
-      pen.lineJoin = "round";
-      pen.strokeStyle = colour.paper;
-      pen.lineWidth = 9;
-      pen.stroke();
-      pen.fillStyle = colour.text;
-      pen.fill();
-      pen.restore();
     });
   };
 }

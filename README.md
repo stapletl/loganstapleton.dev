@@ -18,7 +18,7 @@ npm run dev
 ```
 
 - `src/routes/index.tsx`: the page and its words
-- `src/drawings.tsx`: the あ, stroke by stroke
+- `src/drawings.tsx`: あ い う え お, stroke by stroke, over and over
 - `src/home`: how a home is found and made, from a request in plain words to a furnished 3D model
 - `src/theme.ts`: light and dark, and the circle that opens between them
 - `cloudflare.config.ts`: the Worker's name and domain
@@ -32,7 +32,7 @@ Cloudflare builds and deploys `main` whenever it changes, and makes a preview of
 The animation plays the real steps of the [rental search demo](https://tokyo-rental-search.loganstapleton.dev/about), with one home from it. The request, its filters and the number of homes that each one leaves are what the demo itself finds. `plan`, `model` and the surfaces in `shaders.ts` are copied from there.
 
 - `story.ts`: when each step starts, and its caption
-- `search.ts`: the request, and the filters that the AI makes of it
+- `search.ts`: the request, and the filters that its words turn into
 - `map.ts`: Tokyo with its homes, and the way down to one of them. Both are drawn on a canvas (`pen.ts`)
 - `flat.ts`: the plan, drawn as SVG
 - `build.ts`, `scene.ts`: the 3D model and how it is drawn, both in a worker (`scene.worker.ts`)
@@ -40,7 +40,7 @@ The animation plays the real steps of the [rental search demo](https://tokyo-ren
 
 Every frame depends only on the time. With `npm run dev`, `story(36)` in the browser's console shows that moment, and `story()` goes on from there.
 
-`still.webp` is the scene at `story(45.3)`. It is for browsers without 3D and people who prefer less motion.
+`still.webp` is the scene at `story(37.7)`. It is for browsers without 3D and people who prefer less motion.
 
 `public/og.png`, the picture shown when the site is shared, is a screenshot of `scripts/og.html` at 1200 × 630. Take it again if `still.webp`, the あ or the words change.
 

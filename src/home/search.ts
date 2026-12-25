@@ -1,4 +1,4 @@
-// The start of the story: a request in plain words, and the filters that the AI makes of it. The filters stay for the map (map.ts).
+// The start of the story: a request in plain words, and the filters that its words turn into. The filters stay for the map (map.ts).
 import { faded, font, type Pen } from "./pen.ts";
 import { AT, easeInOut, easeOut, FILTERS, mix, part, settle } from "./story.ts";
 
@@ -7,7 +7,7 @@ const REQUEST: [words: string, filter?: number][] = [["Three bedrooms", 3], [" f
 const TEXT = REQUEST.map(([words]) => words).join("");
 
 /** When each letter is there, in seconds: quicker inside a word, with a breath after a comma. */
-const TYPING = 2.8;
+const TYPING = 1.8;
 const typed = (() => {
   let sum = 0;
   const times = [...TEXT].map((letter, i) => (sum += letter === " " ? 1.5 : TEXT[i - 1] === "," ? 4 : 1 + 0.45 * Math.sin(i * 2.7)));
@@ -15,12 +15,11 @@ const typed = (() => {
 })();
 const PRESS = AT.ask - 0.5;
 
-/** The box with the request: where it is typed, and where it waits for the filters. */
-const BOX = { left: 60, width: 880, pad: 50, line: 66, size: 45, top: 318, up: 60 };
-const NODE = { x: 500, y: 480, r: 54 };
-const CHIP = { size: 38, height: 78, pad: 28, gap: 18 };
-/** From the wire to a filter beside it. */
-const STUB = 26;
+/** The box with the request, below the place of the filters. */
+const BOX = { left: 60, width: 880, pad: 50, line: 66, size: 45, top: 318 };
+const CHIP = { size: 38, height: 78, pad: 28, gap: 18, left: 42, top: 42 };
+/** How long the words of a filter are on their way. */
+const FLIGHT = 0.9;
 
 interface Run {
   text: string;
@@ -58,16 +57,15 @@ function layOut(pen: Pen): Run[] {
 }
 
 type Point = [x: number, y: number];
-/** Two rows of filters, on both sides of the wire from the AI or from the left edge of the picture. They are in the demo's order. */
-function rows(widths: number[], top: number, wired: boolean): Point[] {
+/** The middles of the filters, in two rows at the top. They are in the demo's order. */
+function rows(widths: number[]): Point[] {
   return [
     [0, 1],
     [2, 3],
   ].flatMap((row, n) => {
-    let x = wired ? NODE.x - STUB - widths[row[0]] : 42;
-    return row.map((i, side): Point => {
-      if (wired && side) x = NODE.x + STUB;
-      const middle: Point = [x + widths[i] / 2, top + n * (CHIP.height + CHIP.gap) + CHIP.height / 2];
+    let x = CHIP.left;
+    return row.map((i): Point => {
+      const middle: Point = [x + widths[i] / 2, CHIP.top + n * (CHIP.height + CHIP.gap) + CHIP.height / 2];
       x += widths[i] + CHIP.gap;
       return middle;
     });
@@ -78,49 +76,20 @@ export function search(pen: Pen) {
   const runs = layOut(pen);
   font(pen, CHIP.size);
   const widths = FILTERS.map(({ label }) => pen.measureText(label).width + 2 * CHIP.pad);
-  const [below, above] = [rows(widths, 625, true), rows(widths, 42, false)];
+  const places = rows(widths);
   const height = 2 * BOX.pad + (runs[runs.length - 1].line + 1) * BOX.line - 14;
-  /** When the words of a filter leave for the AI, in the order in which they are read, and when it comes back. */
+  /** When the words of a filter leave the request, in the order in which they are read. */
   const reading = REQUEST.flatMap(([, filter]) => (filter === undefined ? [] : [filter]));
-  const leaves = (filter: number) => AT.ask + 0.75 + reading.indexOf(filter) * 0.2;
-  const comes = (filter: number) => AT.ask + 2.35 + filter * 0.17;
+  const leaves = (filter: number) => AT.ask + 0.55 + reading.indexOf(filter) * 0.25;
 
   return (pen: Pen, t: number) => {
     const { colour } = pen;
-    const rise = easeInOut(part(t, AT.ask, 0.7));
+    const read = easeInOut(part(t, AT.ask, 0.5));
     const out = easeInOut(part(t, AT.map, 0.45));
-    const top = mix(BOX.top, BOX.up, rise) - 50 * out;
+    const top = BOX.top - 50 * out;
     const base = (line: number) => top + BOX.pad + line * BOX.line + 38;
     pen.textAlign = "left";
     pen.lineCap = "round";
-
-    // ---- the way to the AI and back ----
-    faded(pen, 1 - out, () => {
-      pen.strokeStyle = colour.pale;
-      pen.lineWidth = 4;
-      const wire = (k: number, draw: () => void) => {
-        if (k <= 0) return;
-        pen.setLineDash([k * 600, 1200]);
-        pen.beginPath();
-        draw();
-        pen.stroke();
-        pen.setLineDash([]);
-      };
-      wire(easeInOut(part(t, AT.ask + 0.4, 0.6)), () => {
-        pen.moveTo(NODE.x, top + height);
-        pen.lineTo(NODE.x, NODE.y - NODE.r);
-      });
-      wire(easeInOut(part(t, comes(0) - 0.35, 0.8)), () => {
-        pen.moveTo(NODE.x, NODE.y + NODE.r);
-        pen.lineTo(NODE.x, below[3][1]);
-      });
-      FILTERS.forEach((_, i) =>
-        wire(part(t, comes(i) + 0.15, 0.15), () => {
-          pen.moveTo(NODE.x, below[i][1]);
-          pen.lineTo(NODE.x + (i % 2 ? STUB : -STUB), below[i][1]);
-        }),
-      );
-    });
 
     // ---- the request ----
     faded(pen, 1 - out, () => {
@@ -150,11 +119,12 @@ export function search(pen: Pen) {
           pen.fill();
         });
         // What no filter needs steps back.
-        faded(pen, filter === undefined ? mix(1, 0.55, rise) : 1, () => {
+        faded(pen, filter === undefined ? mix(1, 0.55, read) : 1 - mark, () => {
           pen.fillStyle = colour.text;
           pen.fillText(shown, at, base(line));
         });
-        faded(pen, mark, () => {
+        // Words that have left stay behind as a trace.
+        faded(pen, filter === undefined ? 0 : mark * mix(1, 0.35, part(t, leaves(filter), 0.3)), () => {
           pen.fillStyle = colour.ink;
           pen.fillText(shown, at, base(line));
         });
@@ -184,93 +154,64 @@ export function search(pen: Pen) {
       pen.restore();
     });
 
-    // ---- the AI ----
-    const there = part(t, AT.ask + 0.35, 0.45);
-    faded(pen, Math.min(1, there * 3) * (1 - out), () => {
-      const swell = REQUEST.reduce((sum, [, filter]) => sum + (filter === undefined ? 0 : Math.sin(Math.PI * part(t, leaves(filter) + 0.55, 0.3))), 0);
-      const r = NODE.r * settle(there) * (1 + 0.07 * swell);
-      const busy = part(t, AT.ask + 1.1, 0.3) * (1 - part(t, AT.ask + 3, 0.35));
-      faded(pen, busy, () => {
-        pen.save();
-        pen.translate(NODE.x, NODE.y);
-        pen.rotate((t - AT.ask) * 3.2);
-        pen.beginPath();
-        pen.arc(0, 0, r + 20, 0, 2 * Math.PI);
-        pen.setLineDash([(2 * Math.PI * (r + 20)) / 24, (2 * Math.PI * (r + 20)) / 12]);
-        pen.strokeStyle = colour.ink;
-        pen.lineWidth = 5;
-        pen.stroke();
-        pen.restore();
-      });
-      pen.beginPath();
-      pen.arc(NODE.x, NODE.y, r, 0, 2 * Math.PI);
-      pen.fillStyle = colour.ink;
-      pen.fill();
-      font(pen, 42 * settle(there), 700);
-      pen.textAlign = "center";
-      pen.fillStyle = colour.field;
-      pen.fillText("AI", NODE.x, NODE.y + 15);
-      pen.textAlign = "left";
-    });
-
-    // ---- the words on their way there ----
-    font(pen, BOX.size);
-    for (const { text, x, width, line, filter } of runs) {
-      if (filter === undefined) continue;
-      const k = part(t, leaves(filter), 0.75);
-      if (k <= 0 || k >= 1) continue;
-      const go = easeInOut(k);
-      const size = mix(1, 0.12, go ** 1.5);
-      faded(pen, 1 - go ** 6, () => {
-        pen.save();
-        pen.translate(mix(BOX.left + BOX.pad + x + width / 2, NODE.x, easeOut(k) * go), mix(base(line) - 14, NODE.y, go));
-        pen.scale(size, size);
-        // The marked words lift off as a slip of paper of their own.
-        pen.beginPath();
-        pen.roundRect(-width / 2 - 14, -34, width + 28, 68, 10);
-        pen.fillStyle = colour.field;
-        pen.fill();
-        pen.strokeStyle = colour.ink;
-        pen.lineWidth = 4;
-        pen.stroke();
-        pen.textAlign = "center";
-        pen.fillStyle = colour.ink;
-        pen.fillText(text, 0, 15);
-        pen.restore();
-      });
-    }
-
-    // ---- the filters ----
+    // ---- the filters: marked words lift off, and turn into one on the way ----
     const away = 1 - part(t, AT.dive, 0.3);
-    font(pen, CHIP.size);
     pen.textAlign = "center";
-    FILTERS.forEach(({ label, at }, i) => {
-      const k = part(t, comes(i), 0.6);
+    // Those that leave later pass over the ones that are there already.
+    reading.forEach((i) => {
+      const { label, at } = FILTERS[i];
+      const k = part(t, leaves(i), FLIGHT);
       if (k <= 0) return;
-      // Down the wire, and off to its side.
-      const [down, side] = [easeOut(Math.min(1, k * 1.5)), easeOut(part(k, 0.2, 0.8))];
-      const [lift, done] = [easeInOut(part(t, AT.map + i * 0.05, 0.7)), easeOut(part(t, at, 0.3))];
-      const size = mix(0.12, 1, settle(part(k, 0.15, 0.85))) * (1 + 0.06 * Math.sin(Math.PI * part(t, at, 0.35)));
-      faded(pen, Math.min(1, k * 3) * away, () => {
-        pen.save();
-        pen.translate(mix(mix(NODE.x, below[i][0], side), above[i][0], lift), mix(mix(NODE.y + NODE.r, below[i][1], down), above[i][1], lift) - 30 * (1 - away));
-        pen.scale(size, size);
+      const go = easeInOut(k);
+      const done = easeOut(part(t, at, 0.3));
+      const [x, y] = places[i];
+      // Words on two lines start as two slips of paper, which meet where the filter goes.
+      const slips = runs
+        .filter(({ filter }) => filter === i)
+        .map((run) => ({
+          text: run.text,
+          x: mix(BOX.left + BOX.pad + run.x + run.width / 2, x, go),
+          y: mix(base(run.line) - 14, y, go),
+          width: mix(run.width + 28, widths[i], go),
+          height: mix(68, CHIP.height, go),
+        }));
+      /** All slips as one shape, this much bigger on each side. */
+      const shape = (more: number) => {
         pen.beginPath();
-        pen.roundRect(-widths[i] / 2, -CHIP.height / 2, widths[i], CHIP.height, 12);
+        for (const slip of slips) pen.roundRect(slip.x - slip.width / 2 - more, slip.y - slip.height / 2 - more, slip.width + 2 * more, slip.height + 2 * more, 12 + more);
+      };
+      const size = 1 + 0.06 * Math.sin(Math.PI * part(t, at, 0.35));
+      faded(pen, Math.min(1, k * 8) * away, () => {
+        pen.save();
+        pen.translate(x, y - 30 * (1 - away));
+        pen.scale(size, size);
+        pen.translate(-x, -y);
+        shape(2);
+        pen.fillStyle = colour.ink;
+        pen.fill();
+        shape(-2);
         pen.fillStyle = colour.field;
         pen.fill();
+        // Over the edge as well, or a pale line shows between the two.
         faded(pen, done, () => {
+          shape(0);
           pen.fillStyle = colour.ink;
           pen.fill();
         });
-        pen.strokeStyle = colour.ink;
-        pen.lineWidth = 4;
-        pen.stroke();
+        pen.clip();
         pen.fillStyle = colour.ink;
-        pen.fillText(label, 0, 13);
-        faded(pen, done, () => {
-          pen.fillStyle = colour.field;
-          pen.fillText(label, 0, 13);
+        font(pen, BOX.size);
+        faded(pen, 1 - part(k, 0.3, 0.25), () => {
+          for (const slip of slips) pen.fillText(slip.text, slip.x, slip.y + 15);
+        });
+        font(pen, CHIP.size);
+        const [middleX, middleY] = (["x", "y"] as const).map((side) => slips.reduce((sum, slip) => sum + slip[side], 0) / slips.length);
+        faded(pen, part(k, 0.5, 0.25), () => {
+          pen.fillText(label, middleX, middleY + 13);
+          faded(pen, done, () => {
+            pen.fillStyle = colour.field;
+            pen.fillText(label, middleX, middleY + 13);
+          });
         });
         pen.restore();
       });
