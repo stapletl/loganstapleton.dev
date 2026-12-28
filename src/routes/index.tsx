@@ -69,7 +69,7 @@ function Home() {
         </nav>
       </header>
       <Project title="Tokyo Rental Search" href="https://tokyo-rental-search.loganstapleton.dev/" drawing={<Making />}>
-        <p>Describe the home you want, and AI turns your words into filters. A prototype with 1,500 made-up homes, each with a floor plan and a 3D view.</p>
+        <p>Describe the home you want, and AI turns your words into filters. A prototype with 1,500 example homes, each with a floor plan and a 3D view.</p>
         <a href="https://github.com/stapletl/tokyo-rental-search">Source on GitHub</a>
       </Project>
       <Project title="Nihongo Cards" href="https://nihongo-cards.com/" drawing={<Kana />}>
